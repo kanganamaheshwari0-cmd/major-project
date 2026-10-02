@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 // REGISTER USER
+
 const registerUser = async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body;
@@ -43,9 +44,8 @@ const registerUser = async (req, res) => {
   }
 };
 
-// ===============================
 // LOGIN USER
-// ===============================
+
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -120,9 +120,8 @@ const loginUser = async (req, res) => {
   }
 };
 
-// ===============================
 // GET CURRENT USER
-// ===============================
+
 const getUser = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select("-password");
@@ -146,6 +145,7 @@ const getUser = async (req, res) => {
 };
 
 // UPDATE PROFILE
+
 const updateProfile = async (req, res) => {
   try {
     const {
@@ -241,6 +241,7 @@ const updateProfile = async (req, res) => {
 };
 
 // STUDENT DASHBOARD
+
 const studentDashboard = (req, res) => {
   res.status(200).json({
     message: "Welcome to Student Dashboard",
@@ -249,6 +250,7 @@ const studentDashboard = (req, res) => {
 };
 
 // LOGOUT USER
+
 const logoutUser = async (req, res) => {
   try {
     const { id } = req.params;
@@ -289,6 +291,7 @@ const logoutUser = async (req, res) => {
 };
 
 // EXPORTS
+
 module.exports = {
   registerUser,
   loginUser,

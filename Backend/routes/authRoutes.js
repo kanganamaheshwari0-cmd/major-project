@@ -25,19 +25,13 @@ router.post("/register", registerUser);
 // ===============================
 router.post("/login", loginUser);
 
-// ===============================
 // GET LOGGED-IN USER
-// ===============================
 router.get("/get", authMiddleware, getUser);
 
-// ===============================
 // UPDATE PROFILE
-// ===============================
 router.patch("/profile", authMiddleware, updateProfile);
 
-// ===============================
 // STUDENT DASHBOARD
-// ===============================
 router.get(
   "/student-dashboard",
   authMiddleware,
@@ -45,9 +39,8 @@ router.get(
   studentDashboard
 );
 
-// ===============================
+
 // LOGOUT
-// ===============================
 router.post(
   "/logout/:id",
   authMiddleware,

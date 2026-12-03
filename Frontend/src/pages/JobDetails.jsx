@@ -10,17 +10,21 @@ const JobDetails = () => {
   const [loading, setLoading] = useState(true);
 
   const [applied, setApplied] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // =========================
+  // =====================================================
   // FETCH JOB DETAILS
-  // =========================
+  // =====================================================
 
   useEffect(() => {
     const fetchJob = async () => {
       try {
+        setLoading(true);
+        setError("");
+
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
@@ -52,16 +56,61 @@ const JobDetails = () => {
     fetchJob();
   }, [id]);
 
-  // =========================
+  // =====================================================
+  // CHECK WHETHER STUDENT ALREADY APPLIED
+  // =====================================================
+
+  useEffect(() => {
+    const checkApplication = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) return;
+
+        const response = await axios.get(
+          "http://localhost:8080/api/v1/application/my-applications",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const applications = response.data.applications || [];
+
+        const alreadyApplied = applications.some(
+          (application) =>
+            application.job?._id === id
+        );
+
+        setApplied(alreadyApplied);
+      } catch (error) {
+        console.log(
+          "Application check failed:",
+          error.response?.data?.message || error.message
+        );
+      }
+    };
+
+    checkApplication();
+  }, [id]);
+
+  // =====================================================
   // APPLY FOR JOB
-  // =========================
+  // =====================================================
 
   const handleApply = async () => {
     try {
+      setApplying(true);
       setMessage("");
       setError("");
 
       const token = localStorage.getItem("token");
+
+      if (!token) {
+        setError("Please login first");
+        return;
+      }
 
       const response = await axios.post(
         `http://localhost:8080/api/v1/application/${id}`,
@@ -81,18 +130,24 @@ const JobDetails = () => {
       setApplied(true);
 
       setMessage("Job applied successfully!");
-
     } catch (error) {
+      console.log(
+        "Application error:",
+        error.response?.data || error.message
+      );
+
       setError(
         error.response?.data?.message ||
           "Application failed"
       );
+    } finally {
+      setApplying(false);
     }
   };
 
-  // =========================
+  // =====================================================
   // LOADING
-  // =========================
+  // =====================================================
 
   if (loading) {
     return (
@@ -104,15 +159,14 @@ const JobDetails = () => {
     );
   }
 
-  // =========================
+  // =====================================================
   // ERROR
-  // =========================
+  // =====================================================
 
   if (error && !job) {
     return (
       <div className="min-h-screen bg-white dark:bg-[#020712] text-gray-900 dark:text-white flex items-center justify-center">
         <div className="text-center">
-
           <p className="text-red-500 text-xl mb-5">
             {error}
           </p>
@@ -125,15 +179,14 @@ const JobDetails = () => {
           >
             ← Back to Jobs
           </button>
-
         </div>
       </div>
     );
   }
 
-  // =========================
+  // =====================================================
   // UI
-  // =========================
+  // =====================================================
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#020712] text-gray-900 dark:text-white p-8">
@@ -160,7 +213,6 @@ const JobDetails = () => {
           <div className="flex items-start justify-between gap-5 mb-6">
 
             <div>
-
               <h1 className="text-3xl font-bold">
                 {job.title}
               </h1>
@@ -168,7 +220,6 @@ const JobDetails = () => {
               <p className="text-blue-600 dark:text-blue-400 text-lg mt-2">
                 {job.company}
               </p>
-
             </div>
 
             <span className="bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 px-4 py-2 rounded-full text-sm font-semibold">
@@ -186,7 +237,7 @@ const JobDetails = () => {
             </h2>
 
             <p className="text-gray-600 dark:text-gray-400 leading-7">
-              {job.description}
+              {job.description || "No description provided."}
             </p>
 
           </div>
@@ -201,8 +252,6 @@ const JobDetails = () => {
 
             <div className="grid md:grid-cols-2 gap-5">
 
-              {/* COMPANY */}
-
               <div className="bg-white dark:bg-[#020712] p-4 rounded-xl">
                 <p className="text-sm text-gray-500">
                   Company
@@ -212,8 +261,6 @@ const JobDetails = () => {
                   {job.company}
                 </p>
               </div>
-
-              {/* LOCATION */}
 
               <div className="bg-white dark:bg-[#020712] p-4 rounded-xl">
                 <p className="text-sm text-gray-500">
@@ -225,8 +272,6 @@ const JobDetails = () => {
                 </p>
               </div>
 
-              {/* SALARY */}
-
               <div className="bg-white dark:bg-[#020712] p-4 rounded-xl">
                 <p className="text-sm text-gray-500">
                   Salary
@@ -237,8 +282,6 @@ const JobDetails = () => {
                 </p>
               </div>
 
-              {/* EMPLOYMENT */}
-
               <div className="bg-white dark:bg-[#020712] p-4 rounded-xl">
                 <p className="text-sm text-gray-500">
                   Employment Type
@@ -248,8 +291,6 @@ const JobDetails = () => {
                   {job.employment}
                 </p>
               </div>
-
-              {/* STATUS */}
 
               <div className="bg-white dark:bg-[#020712] p-4 rounded-xl">
                 <p className="text-sm text-gray-500">
@@ -308,22 +349,35 @@ const JobDetails = () => {
 
           <button
             onClick={handleApply}
-            disabled={applied}
+            disabled={applied || applying}
             className={`w-full mt-8 py-4 rounded-xl font-semibold text-white text-lg transition ${
-              applied
+              applied || applying
                 ? "bg-gray-400 cursor-not-allowed"
                 : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
             {applied
-              ? "✓ Applied"
+              ? "✓ Already Applied"
+              : applying
+              ? "Applying..."
               : "Apply Now"}
           </button>
 
+          {/* MY APPLICATIONS */}
+
+          {applied && (
+            <button
+              onClick={() =>
+                navigate("/my-applications")
+              }
+              className="w-full mt-3 py-3 rounded-xl border border-blue-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold transition"
+            >
+              View My Applications
+            </button>
+          )}
+
         </div>
-
       </div>
-
     </div>
   );
 };

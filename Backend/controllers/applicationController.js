@@ -88,9 +88,7 @@ const getMyApplications = async (req, res) => {
   }
 };
 
-// =====================================================
 // GET APPLICANTS FOR RECRUITER'S JOBS
-// =====================================================
 
 const getApplicants = async (req, res) => {
   try {
@@ -101,8 +99,8 @@ const getApplicants = async (req, res) => {
           "title company location salary employment createdBy"
         )
         .populate(
-          "applicant",
-          "fullName email"
+           "applicant",
+           "name email phone"
         )
         .sort({ createdAt: -1 });
 

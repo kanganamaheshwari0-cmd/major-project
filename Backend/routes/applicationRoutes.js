@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const {
@@ -26,12 +25,13 @@ router.get(
 );
 
 // =====================================================
-// STUDENT - MY APPLICATIONS
+// STUDENT - GET MY APPLICATIONS
 // =====================================================
 
 router.get(
   "/my-applications",
   authMiddleware,
+  roleMiddleware("student"),
   getMyApplications
 );
 
@@ -42,6 +42,7 @@ router.get(
 router.get(
   "/applicants",
   authMiddleware,
+  roleMiddleware("recruiter"),
   getApplicants
 );
 
@@ -52,6 +53,7 @@ router.get(
 router.post(
   "/:jobId",
   authMiddleware,
+  roleMiddleware("student"),
   applyForJob
 );
 
@@ -62,8 +64,8 @@ router.post(
 router.patch(
   "/:applicationId/status",
   authMiddleware,
+  roleMiddleware("recruiter"),
   updateApplicationStatus
 );
 
 module.exports = router;
-

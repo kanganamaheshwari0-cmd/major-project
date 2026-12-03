@@ -5,12 +5,14 @@ const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
+    // Check Authorization header
     if (!authHeader) {
       return res.status(401).json({
         message: "Authorization token is required",
       });
     }
 
+    // Get token
     const token = authHeader.split(" ")[1];
 
     if (!token) {
@@ -19,8 +21,13 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Verify token
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
+    // Get latest user data from database
     const user = await User.findById(decoded.id);
 
     if (!user) {
@@ -29,17 +36,28 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    // Check if token has been revoked
+    // Check revoked token
     if (user.revokedTokens.includes(token)) {
       return res.status(401).json({
-        message: "Token has been revoked. Please login again.",
+        message:
+          "Token has been revoked. Please login again.",
       });
     }
 
-    req.user = decoded;
+    // Set complete user information
+    req.user = {
+      id: user._id.toString(),
+      role: user.role,
+      name: user.name,
+      email: user.email,
+    };
+
+    console.log("AUTH USER:", req.user);
 
     next();
   } catch (error) {
+    console.log("Auth middleware error:", error.message);
+
     return res.status(401).json({
       message: "Invalid or expired token",
     });

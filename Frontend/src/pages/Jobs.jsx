@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
@@ -16,8 +17,6 @@ const Jobs = () => {
   // =========================
 
   const [searchTerm, setSearchTerm] = useState("");
-
-  // Debounced Search
   const debouncedSearch = useDebounce(searchTerm, 500);
 
   // =========================
@@ -39,8 +38,23 @@ const Jobs = () => {
   // =========================
 
   const [currentPage, setCurrentPage] = useState(1);
-
   const jobsPerPage = 4;
+
+  // =========================
+  // GET TOKEN
+  // =========================
+
+  const getToken = () => {
+    const token = localStorage.getItem("token");
+
+    console.log("Jobs page token exists:", !!token);
+
+    if (!token) {
+      console.error("No token found in localStorage");
+    }
+
+    return token;
+  };
 
   // =========================
   // FETCH ALL JOBS
@@ -48,7 +62,14 @@ const Jobs = () => {
 
   const fetchJobs = async () => {
     try {
-      const token = localStorage.getItem("token");
+      setError("");
+
+      const token = getToken();
+
+      if (!token) {
+        setError("Please login again.");
+        return;
+      }
 
       const response = await axios.get(
         "http://localhost:8080/api/v1/job",
@@ -59,8 +80,15 @@ const Jobs = () => {
         }
       );
 
+      console.log("Jobs API response:", response.data);
+
       setJobs(response.data.jobs || []);
     } catch (error) {
+      console.error(
+        "Jobs fetch failed:",
+        error.response?.data || error.message
+      );
+
       setError(
         error.response?.data?.message ||
           "Failed to fetch jobs"
@@ -74,7 +102,11 @@ const Jobs = () => {
 
   const fetchMyApplications = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = getToken();
+
+      if (!token) {
+        return;
+      }
 
       const response = await axios.get(
         "http://localhost:8080/api/v1/application/my-applications",
@@ -128,7 +160,12 @@ const Jobs = () => {
       setMessage("");
       setError("");
 
-      const token = localStorage.getItem("token");
+      const token = getToken();
+
+      if (!token) {
+        setError("Please login again.");
+        return;
+      }
 
       const response = await axios.post(
         `http://localhost:8080/api/v1/application/${jobId}`,
@@ -152,6 +189,11 @@ const Jobs = () => {
         jobId,
       ]);
     } catch (error) {
+      console.error(
+        "Application failed:",
+        error.response?.data || error.message
+      );
+
       setError(
         error.response?.data?.message ||
           "Application failed"
@@ -168,24 +210,19 @@ const Jobs = () => {
       .toLowerCase()
       .trim();
 
-    // Search by title
     const titleMatch =
       job.title
         ?.toLowerCase()
         .includes(search);
 
-    // Search by company
     const companyMatch =
       job.company
         ?.toLowerCase()
         .includes(search);
 
-    // Search by skills
     const skillMatch =
       job.skills?.some((skill) =>
-        skill
-          .toLowerCase()
-          .includes(search)
+        skill.toLowerCase().includes(search)
       );
 
     const searchMatch =
@@ -194,7 +231,6 @@ const Jobs = () => {
       companyMatch ||
       skillMatch;
 
-    // Location filter
     const locationMatch =
       !locationFilter ||
       job.location
@@ -203,12 +239,10 @@ const Jobs = () => {
           locationFilter.toLowerCase()
         );
 
-    // Employment filter
     const employmentMatch =
       !employmentFilter ||
       job.employment === employmentFilter;
 
-    // Salary filter
     let salaryMatch = true;
 
     if (salaryFilter === "below-500000") {
@@ -241,7 +275,6 @@ const Jobs = () => {
 
   const sortedJobs = [...filteredJobs].sort(
     (a, b) => {
-      // Newest
       if (sortBy === "newest") {
         return (
           new Date(b.createdAt) -
@@ -249,7 +282,6 @@ const Jobs = () => {
         );
       }
 
-      // Oldest
       if (sortBy === "oldest") {
         return (
           new Date(a.createdAt) -
@@ -257,7 +289,6 @@ const Jobs = () => {
         );
       }
 
-      // Salary Low → High
       if (sortBy === "salary-low") {
         return (
           Number(a.salary) -
@@ -265,7 +296,6 @@ const Jobs = () => {
         );
       }
 
-      // Salary High → Low
       if (sortBy === "salary-high") {
         return (
           Number(b.salary) -
@@ -362,7 +392,6 @@ const Jobs = () => {
         {/* HEADER */}
 
         <div className="mb-8">
-
           <h1 className="text-3xl font-bold">
             Find Jobs
           </h1>
@@ -371,7 +400,6 @@ const Jobs = () => {
             Explore available opportunities and
             find your next role.
           </p>
-
         </div>
 
         {/* SEARCH */}
@@ -387,8 +415,6 @@ const Jobs = () => {
             placeholder="Search by job title, company or skill..."
             className="w-full bg-white dark:bg-[#111827] border border-gray-300 dark:border-gray-700 rounded-xl px-5 py-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 outline-none focus:ring-2 focus:ring-blue-500"
           />
-
-          {/* SEARCH STATUS */}
 
           {searchTerm !== debouncedSearch && (
             <p className="text-sm text-gray-500 mt-2">
@@ -407,7 +433,6 @@ const Jobs = () => {
             {/* LOCATION */}
 
             <div>
-
               <label className="block text-sm font-semibold mb-2">
                 Location
               </label>
@@ -416,20 +441,16 @@ const Jobs = () => {
                 type="text"
                 value={locationFilter}
                 onChange={(e) =>
-                  setLocationFilter(
-                    e.target.value
-                  )
+                  setLocationFilter(e.target.value)
                 }
                 placeholder="e.g. Bhopal"
                 className="w-full bg-white dark:bg-[#020712] border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
               />
-
             </div>
 
             {/* JOB TYPE */}
 
             <div>
-
               <label className="block text-sm font-semibold mb-2">
                 Job Type
               </label>
@@ -437,13 +458,10 @@ const Jobs = () => {
               <select
                 value={employmentFilter}
                 onChange={(e) =>
-                  setEmploymentFilter(
-                    e.target.value
-                  )
+                  setEmploymentFilter(e.target.value)
                 }
                 className="w-full bg-white dark:bg-[#020712] border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
               >
-
                 <option value="">
                   All Job Types
                 </option>
@@ -463,15 +481,12 @@ const Jobs = () => {
                 <option value="Contract">
                   Contract
                 </option>
-
               </select>
-
             </div>
 
             {/* SALARY */}
 
             <div>
-
               <label className="block text-sm font-semibold mb-2">
                 Salary
               </label>
@@ -479,13 +494,10 @@ const Jobs = () => {
               <select
                 value={salaryFilter}
                 onChange={(e) =>
-                  setSalaryFilter(
-                    e.target.value
-                  )
+                  setSalaryFilter(e.target.value)
                 }
                 className="w-full bg-white dark:bg-[#020712] border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
               >
-
                 <option value="">
                   All Salaries
                 </option>
@@ -501,15 +513,12 @@ const Jobs = () => {
                 <option value="above-800000">
                   Above ₹8 Lakh
                 </option>
-
               </select>
-
             </div>
 
             {/* SORT */}
 
             <div>
-
               <label className="block text-sm font-semibold mb-2">
                 Sort By
               </label>
@@ -521,7 +530,6 @@ const Jobs = () => {
                 }
                 className="w-full bg-white dark:bg-[#020712] border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
               >
-
                 <option value="">
                   Default
                 </option>
@@ -541,9 +549,7 @@ const Jobs = () => {
                 <option value="salary-high">
                   Salary: High → Low
                 </option>
-
               </select>
-
             </div>
 
           </div>
@@ -579,19 +585,13 @@ const Jobs = () => {
         {/* JOB COUNT */}
 
         <div className="mb-5">
-
           <p className="text-gray-600 dark:text-gray-400">
-
             Showing{" "}
-
             <strong className="text-gray-900 dark:text-white">
               {sortedJobs.length}
             </strong>{" "}
-
             jobs
-
           </p>
-
         </div>
 
         {/* NO JOBS */}
@@ -709,14 +709,13 @@ const Jobs = () => {
                           : "bg-blue-600 hover:bg-blue-700"
                       }`}
                     >
-
                       {isApplied
                         ? "Applied"
                         : "Apply Now"}
-
                     </button>
 
                   </div>
+
                 );
               })}
 
@@ -796,3 +795,4 @@ const Jobs = () => {
 };
 
 export default Jobs;
+

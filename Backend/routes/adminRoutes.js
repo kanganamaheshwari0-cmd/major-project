@@ -46,9 +46,9 @@ router.patch(
   toggleUserBlock
 );
 
-// ===============================
+
 // DELETE USER
-// ===============================
+
 
 router.delete(
   "/users/:userId",

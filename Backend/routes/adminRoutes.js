@@ -24,9 +24,9 @@ router.get(
   adminDashboard
 );
 
-// ===============================
+
 // GET ALL USERS
-// ===============================
+
 
 router.get(
   "/users",

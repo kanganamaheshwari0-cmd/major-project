@@ -35,9 +35,9 @@ router.get(
   getAllUsers
 );
 
-// ===============================
+
 // BLOCK / UNBLOCK USER
-// ===============================
+
 
 router.patch(
   "/users/:userId/block",

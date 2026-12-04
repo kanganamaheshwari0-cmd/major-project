@@ -133,9 +133,7 @@ const getApplicants = async (req, res) => {
   }
 };
 
-// =====================================================
 // UPDATE APPLICATION STATUS
-// =====================================================
 
 const updateApplicationStatus = async (
   req,

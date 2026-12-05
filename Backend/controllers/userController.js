@@ -131,9 +131,8 @@ const toggleBlockUser = async (req, res) => {
   }
 };
 
-// ===============================
+
 // EXPORTS
-// ===============================
 
 module.exports = {
   updateProfile,

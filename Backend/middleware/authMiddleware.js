@@ -6,6 +6,7 @@ const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     // Check Authorization header
+    
     if (!authHeader) {
       return res.status(401).json({
         message: "Authorization token is required",
@@ -45,6 +46,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     // Set complete user information
+
     req.user = {
       id: user._id.toString(),
       role: user.role,

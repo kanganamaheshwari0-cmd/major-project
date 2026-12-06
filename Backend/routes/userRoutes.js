@@ -12,9 +12,9 @@ const roleMiddleware = require("../middleware/roleMiddleware");
 
 const router = express.Router();
 
-// ===============================
+
 // GET PROFILE
-// ===============================
+
 
 router.get(
   "/getAll",
@@ -22,9 +22,9 @@ router.get(
   getProfile
 );
 
-// ===============================
+
 // UPDATE PROFILE
-// ===============================
+
 
 router.patch(
   "/update/:id",
@@ -32,10 +32,10 @@ router.patch(
   updateProfile
 );
 
-// ===============================
+
 // BLOCK / UNBLOCK USER
 // ADMIN ONLY
-// ===============================
+
 
 router.patch(
   "/block/:id",

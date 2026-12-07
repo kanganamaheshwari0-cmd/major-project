@@ -32,6 +32,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/job", jobRoutes);
 
 // APPLICATION ROUTES
+
 app.use("/api/v1/application", applicationRoutes);
 
 module.exports = app;

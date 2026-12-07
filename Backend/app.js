@@ -28,6 +28,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 
 // JOB ROUTES
+
 app.use("/api/v1/job", jobRoutes);
 
 // APPLICATION ROUTES

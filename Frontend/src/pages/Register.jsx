@@ -21,13 +21,13 @@ const Register = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:8080/api/auth/register",
+        "http://localhost:8080/api/v1/auth/register",
         {
-          fullName,
-          email,
-          password,
-          role,
-        }
+         name: fullName,
+         email,
+         password,
+         role,
+          }
       );
 
       console.log("Register response:", response.data);
@@ -81,9 +81,7 @@ const Register = () => {
                 Recruiter
               </option>
 
-              <option value="admin">
-                Admin
-              </option>
+              
             </select>
           </div>
 

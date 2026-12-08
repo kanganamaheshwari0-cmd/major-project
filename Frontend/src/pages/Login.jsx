@@ -36,7 +36,45 @@ const Login = () => {
 
       alert("Login successful!");
 
-      navigate("/home");
+      // navigate("/home");
+
+
+      // const userRole = response.data.user?.role;
+
+      //   if (userRole === "recruiter") {
+      //     navigate("/recruiter-dashboard");
+      //   } else if (userRole === "student") {
+      //     navigate("/student-dashboard");
+      //   } else if (userRole === "admin") {
+      //     navigate("/admin-dashboard");
+      //   } else {
+      //     navigate("/home");
+      //   }
+
+
+
+
+
+const userRole = String(
+  response.data.user?.role || ""
+).trim().toLowerCase();
+
+console.log("LOGIN USER ROLE:", userRole);
+console.log("LOGIN USER DATA:", response.data.user);
+
+if (userRole === "recruiter") {
+  navigate("/recruiter-dashboard", { replace: true });
+} else if (userRole === "student") {
+  navigate("/student-dashboard", { replace: true });
+} else if (userRole === "admin") {
+  navigate("/admin-dashboard", { replace: true });
+} else {
+  alert("Role not found: " + userRole);
+}
+
+
+
+
     } catch (error) {
       console.log(
         "Login failed:",
